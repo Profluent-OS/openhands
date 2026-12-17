@@ -123,3 +123,13 @@ test('root serves the browser app', async () => {
     assert.match(html, /Join as Deaf signer/);
   });
 });
+
+test('sign modules are served', async () => {
+  await withServer(async (base) => {
+    for (const path of ['/sign.js', '/sign-classifier.js']) {
+      const response = await fetch(`${base}${path}`);
+      assert.equal(response.status, 200, path);
+      assert.match(await response.text(), /ASL|HandLandmarker|classifyAsl/);
+    }
+  });
+});

@@ -6,9 +6,10 @@ English-first accessibility relay MVP. It gives a deaf signer and a hearing spea
 - live speech captions on the hearing side using the browser Web Speech API
 - text relay in both directions
 - spoken output of typed messages on the hearing side using browser TTS
-- simple HTTP signaling with no external dependencies or API keys
+- constrained ASL handshape detection (A/B/D/I/L/U/W) with confidence and stable emission
+- simple HTTP signaling with no server dependencies or API keys
 
-> **Scope honesty:** this MVP does **not** recognize sign language. The camera is live, but sign input is not implemented. Do not use it as a substitute for an interpreter.
+> **Scope honesty:** this app does **not** understand full ASL. It recognises only seven constrained handshapes — `A`, `B`, `D`, `I`, `L`, `U`, `W` — with a confidence score. Use it as a relay aid, not as a substitute for an interpreter.
 
 ## Run
 
@@ -36,6 +37,8 @@ npm test
 
 - `server.js` serves the static browser app and stores short-lived room state in memory.
 - `public/app.js` handles `getUserMedia`, peer connection, signaling, captions, chat, and TTS.
+- `public/sign.js` loads pinned MediaPipe Tasks Vision from CDN and tracks hand landmarks from the local camera.
+- `public/sign-classifier.js` maps landmark geometry to a small ASL handshape set with a confidence score.
 - Signaling endpoints:
   - `POST/GET /api/rooms/:id/offer`
   - `POST/GET /api/rooms/:id/answer`
@@ -47,11 +50,12 @@ Room state is intentionally in memory. Restarting the server clears rooms.
 
 ## Roadmap
 
-1. Add constrained sign recognition with confidence display.
-2. Add speech → text → signing avatar output.
-3. Persist rooms and captions in a database.
-4. Add authentication and room expiry.
-5. Add mobile layout testing and accessibility audit.
+1. Expand the handshape set beyond A/B/D/I/L/U/W.
+2. Add word-level prediction instead of letter-by-letter emission.
+3. Add speech → text → signing avatar output.
+4. Persist rooms and captions in a database.
+5. Add authentication and room expiry.
+6. Add mobile layout testing and accessibility audit.
 
 ## License
 

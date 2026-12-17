@@ -239,6 +239,8 @@ async function checkHealth() {
   }
 }
 
+window.OpenHandsAccess = { postEvent, appendMessage, setStatus, state };
+
 $('joinDeaf').addEventListener('click', () => join('deaf'));
 $('joinHearing').addEventListener('click', () => join('hearing'));
 $('sendMessage').addEventListener('click', () => sendMessage().catch((e) => setStatus(e.message)));

@@ -98,16 +98,17 @@ export function createServer() {
         return;
       }
 
-      if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-        serveStatic(res, 'index.html', 'text/html; charset=utf-8');
-        return;
-      }
-      if (req.method === 'GET' && pathname === '/app.js') {
-        serveStatic(res, 'app.js', 'text/javascript; charset=utf-8');
-        return;
-      }
-      if (req.method === 'GET' && pathname === '/styles.css') {
-        serveStatic(res, 'styles.css', 'text/css; charset=utf-8');
+      const staticFiles = {
+        '/': ['index.html', 'text/html; charset=utf-8'],
+        '/index.html': ['index.html', 'text/html; charset=utf-8'],
+        '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+        '/sign.js': ['sign.js', 'text/javascript; charset=utf-8'],
+        '/sign-classifier.js': ['sign-classifier.js', 'text/javascript; charset=utf-8'],
+        '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+      };
+      if (req.method === 'GET' && staticFiles[pathname]) {
+        const [name, contentType] = staticFiles[pathname];
+        serveStatic(res, name, contentType);
         return;
       }
 

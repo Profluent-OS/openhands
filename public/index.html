@@ -56,16 +56,37 @@
         </article>
 
         <article class="panel">
-          <h2>Sign input status</h2>
+          <h2>Constrained ASL input</h2>
           <div class="status-box">
-            <strong>Not enabled in this MVP.</strong>
-            <p>The camera is live, but sign recognition is not implemented yet. Do not rely on it for communication.</p>
-            <p>Use the text relay above as the safe fallback.</p>
+            <strong>Not full ASL.</strong>
+            <p>Recognises only A, B, D, I, L, U and W with a confidence score. Keep your hand steady and visible.</p>
+            <p>Text relay remains the safe fallback.</p>
+          </div>
+          <button id="startSign" type="button" class="wide-button">Start ASL detection</button>
+          <div class="sign-readout">
+            <div>
+              <span class="label">Current</span>
+              <strong id="signGuess">—</strong>
+            </div>
+            <div>
+              <span class="label">Confidence</span>
+              <strong id="signConfidence">0%</strong>
+            </div>
+          </div>
+          <div class="meter" aria-hidden="true"><span id="signMeter"></span></div>
+          <p class="note" id="signStatus">MediaPipe model not loaded.</p>
+          <label class="field-label" for="signText">Detected text</label>
+          <input id="signText" maxlength="500" placeholder="Letters appear here…" />
+          <div class="sign-actions">
+            <button id="sendSignText" type="button">Send</button>
+            <button id="backspaceSignText" type="button">Backspace</button>
+            <button id="clearSignText" type="button">Clear</button>
           </div>
         </article>
       </section>
     </main>
 
     <script src="/app.js"></script>
+    <script type="module" src="/sign.js"></script>
   </body>
 </html>

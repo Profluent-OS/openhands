@@ -265,6 +265,73 @@ video {
   margin: 0 0 8px;
 }
 
+.wide-button {
+  margin: 12px 0;
+  width: 100%;
+}
+
+.sign-readout {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.sign-readout > div {
+  background: #05080c;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  flex: 1 1 0;
+  padding: 10px;
+}
+
+.sign-readout .label {
+  color: var(--muted);
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sign-readout strong {
+  font-size: 1.5rem;
+}
+
+.meter {
+  background: #05080c;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.meter span {
+  background: var(--warn);
+  display: block;
+  height: 100%;
+  transition: width 120ms linear;
+}
+
+.field-label {
+  color: var(--muted);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 12px 0 6px;
+}
+
+.sign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sign-actions button {
+  flex: 1 1 auto;
+  font-size: 0.875rem;
+}
+
 @media (max-width: 900px) {
   .panels {
     grid-template-columns: 1fr;
