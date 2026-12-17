@@ -1,0 +1,14 @@
+{
+  "name": "openhands-access",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "English-first accessibility video-relay MVP: WebRTC call, live captions, text chat, TTS fallback.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenHands Access — English Relay MVP</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>OpenHands Access</h1>
+        <p class="tagline">English-first relay: sign/fallback → speech, speech → captions</p>
+      </div>
+      <div class="health" id="health">checking…</div>
+    </header>
+
+    <main>
+      <section class="setup" id="setup">
+        <label for="room">Room code</label>
+        <input id="room" value="demo" maxlength="40" autocomplete="off" />
+        <button id="joinDeaf" type="button">Join as Deaf signer</button>
+        <button id="joinHearing" type="button">Join as Hearing speaker</button>
+      </section>
+
+      <section class="stage">
+        <article class="tile">
+          <h2>You <span class="role" id="localRole">not joined</span></h2>
+          <video id="localVideo" autoplay muted playsinline></video>
+          <p class="hint" id="localHint">Camera stays local until you join.</p>
+        </article>
+        <article class="tile">
+          <h2>Other person <span class="role" id="remoteRole">waiting</span></h2>
+          <video id="remoteVideo" autoplay playsinline></video>
+          <p class="hint" id="remoteHint">Waiting for peer…</p>
+        </article>
+      </section>
+
+      <section class="panels">
+        <article class="panel">
+          <h2>Captions</h2>
+          <div id="captions" class="captions" aria-live="polite">
+            <p class="empty">Live speech captions will appear here.</p>
+          </div>
+          <p class="note">Speech recognition uses the browser Web Speech API. Chrome/Edge recommended.</p>
+        </article>
+
+        <article class="panel">
+          <h2>Text relay</h2>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <div class="composer">
+            <input id="messageInput" maxlength="500" placeholder="Type a message…" />
+            <button id="sendMessage" type="button">Send</button>
+          </div>
+          <p class="note" id="ttsNote">On the hearing side, received typed messages are spoken aloud.</p>
+        </article>
+
+        <article class="panel">
+          <h2>Sign input status</h2>
+          <div class="status-box">
+            <strong>Not enabled in this MVP.</strong>
+            <p>The camera is live, but sign recognition is not implemented yet. Do not rely on it for communication.</p>
+            <p>Use the text relay above as the safe fallback.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
