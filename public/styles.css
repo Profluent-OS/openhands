@@ -332,6 +332,91 @@ video {
   font-size: 0.875rem;
 }
 
+.sign-avatar {
+  align-items: center;
+  background: #05080c;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  height: 190px;
+  justify-content: center;
+  padding: 8px;
+}
+
+.sign-avatar svg {
+  height: 100%;
+  max-width: 100%;
+}
+
+.sign-avatar .wrist,
+.sign-avatar .finger,
+.sign-avatar .thumb {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.sign-avatar .thumb {
+  stroke: var(--accent-strong);
+}
+
+.sign-avatar .palm {
+  fill: rgba(101, 214, 255, 0.14);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.sign-avatar .letter {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sign-avatar .movement {
+  fill: var(--warn);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.sign-space {
+  color: var(--muted);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.output-text {
+  background: var(--panel-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-weight: 700;
+  margin: 12px 0;
+  min-height: 44px;
+  padding: 10px;
+}
+
+.sign-output-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sign-output-controls label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.sign-output-controls input[type='range'] {
+  accent-color: var(--accent);
+  flex: 1 1 120px;
+  min-height: 24px;
+}
+
 @media (max-width: 900px) {
   .panels {
     grid-template-columns: 1fr;

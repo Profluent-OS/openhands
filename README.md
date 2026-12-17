@@ -7,6 +7,7 @@ English-first accessibility relay MVP. It gives a deaf signer and a hearing spea
 - text relay in both directions
 - spoken output of typed messages on the hearing side using browser TTS
 - constrained ASL handshape detection (A/B/D/I/L/U/W) with confidence and stable emission
+- speech → fingerspelling-style visual output with replay and speed control
 - simple HTTP signaling with no server dependencies or API keys
 
 > **Scope honesty:** this app does **not** understand full ASL. It recognises only seven constrained handshapes — `A`, `B`, `D`, `I`, `L`, `U`, `W` — with a confidence score. Use it as a relay aid, not as a substitute for an interpreter.
@@ -39,6 +40,7 @@ npm test
 - `public/app.js` handles `getUserMedia`, peer connection, signaling, captions, chat, and TTS.
 - `public/sign.js` loads pinned MediaPipe Tasks Vision from CDN and tracks hand landmarks from the local camera.
 - `public/sign-classifier.js` maps landmark geometry to a small ASL handshape set with a confidence score.
+- `public/sign-output.js` renders a timed A-Z fingerspelling sequence from speech captions; text stays visible beside it.
 - Signaling endpoints:
   - `POST/GET /api/rooms/:id/offer`
   - `POST/GET /api/rooms/:id/answer`
@@ -50,9 +52,9 @@ Room state is intentionally in memory. Restarting the server clears rooms.
 
 ## Roadmap
 
-1. Expand the handshape set beyond A/B/D/I/L/U/W.
+1. Expand input handshapes beyond A/B/D/I/L/U/W.
 2. Add word-level prediction instead of letter-by-letter emission.
-3. Add speech → text → signing avatar output.
+3. Replace fingerspelling-style output with a grammar-aware ASL avatar.
 4. Persist rooms and captions in a database.
 5. Add authentication and room expiry.
 6. Add mobile layout testing and accessibility audit.

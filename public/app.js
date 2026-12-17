@@ -208,6 +208,9 @@ async function pollEvents() {
       state.eventSince = Math.max(state.eventSince, item.seq);
       if (item.type === 'caption') {
         appendCaption(item.text);
+        document.dispatchEvent(
+          new CustomEvent('openhands-caption', { detail: { text: item.text, from: item.from } }),
+        );
       } else if (item.type === 'message') {
         appendMessage(item.text, item.from, 'message');
         if (state.role === 'hearing' && item.from === 'deaf') speak(item.text);

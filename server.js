@@ -104,6 +104,7 @@ export function createServer() {
         '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
         '/sign.js': ['sign.js', 'text/javascript; charset=utf-8'],
         '/sign-classifier.js': ['sign-classifier.js', 'text/javascript; charset=utf-8'],
+        '/sign-output.js': ['sign-output.js', 'text/javascript; charset=utf-8'],
         '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
       };
       if (req.method === 'GET' && staticFiles[pathname]) {

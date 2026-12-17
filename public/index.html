@@ -46,6 +46,21 @@
         </article>
 
         <article class="panel">
+          <h2>Speech → fingerspelling</h2>
+          <div id="signAvatar" class="sign-avatar" aria-live="polite">
+            <div class="sign-space">—</div>
+          </div>
+          <p id="signOutputText" class="output-text">Waiting for speech from the hearing speaker…</p>
+          <div class="sign-output-controls">
+            <button id="playSignOutput" type="button" disabled>Replay</button>
+            <label for="signSpeed">Speed <span id="signSpeedValue">600 ms</span></label>
+            <input id="signSpeed" type="range" min="250" max="1200" step="50" value="600" />
+          </div>
+          <p class="note" id="signOutputStatus">No caption received yet.</p>
+          <p class="note">Fingerspelling-style visual output with text. This is not full ASL grammar.</p>
+        </article>
+
+        <article class="panel">
           <h2>Text relay</h2>
           <div id="messages" class="messages" aria-live="polite"></div>
           <div class="composer">
@@ -88,5 +103,6 @@
 
     <script src="/app.js"></script>
     <script type="module" src="/sign.js"></script>
+    <script type="module" src="/sign-output.js"></script>
   </body>
 </html>
