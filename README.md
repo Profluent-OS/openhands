@@ -39,10 +39,29 @@ npm start
 
 The browser receives ICE servers from `GET /api/config`. Credentials are never logged. Rooms expire after two hours of inactivity.
 
+## Docker
+
+Build and run locally:
+
+```bash
+docker compose up --build
+```
+
+Or copy `.env.example` to `.env`, set your TURN values, then run `docker compose up --build`. The app listens on `${PORT:-3000}` and exposes a Docker health check on `/api/health`.
+
 ## Test
 
 ```bash
 npm test
+npm run test:e2e
+```
+
+`test:e2e` starts the server on port 3100 and runs a two-browser relay test with fake camera/microphone devices. It verifies WebRTC connection, text relay in both directions, caption-to-fingerspelling output, and room-link copy.
+
+For everything at once:
+
+```bash
+npm run test:all
 ```
 
 ## How it works
@@ -57,6 +76,7 @@ npm test
   - `POST/GET /api/rooms/:id/answer`
   - `POST/GET /api/rooms/:id/candidates?since=n`
   - `POST/GET /api/rooms/:id/events?since=n`
+  - `GET /api/config`
   - `GET /api/health`
 
 Room state is intentionally in memory. Restarting the server clears rooms.
