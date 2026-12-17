@@ -28,6 +28,17 @@ Open http://localhost:3000 in two browsers/tabs:
 
 Captions work best in Chromium-based browsers with Web Speech API support.
 
+For reliable calls across restrictive networks, set TURN variables before starting:
+
+```bash
+TURN_URL=turn:turn.example.com:3478
+TURN_USERNAME=user
+TURN_CREDENTIAL=secret
+npm start
+```
+
+The browser receives ICE servers from `GET /api/config`. Credentials are never logged. Rooms expire after two hours of inactivity.
+
 ## Test
 
 ```bash

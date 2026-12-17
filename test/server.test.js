@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from '../server.js';
+import { cleanupRooms, configFromEnv, createServer } from '../server.js';
 
-async function withServer(run) {
-  const server = createServer();
+async function withServer(run, env) {
+  const server = createServer(env);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
@@ -132,4 +132,41 @@ test('sign modules are served', async () => {
       assert.match(await response.text(), /ASL|HandLandmarker|classifyAsl/);
     }
   });
+});
+
+test('config endpoint exposes STUN by default and TURN when configured', async () => {
+  await withServer(async (base) => {
+    const baseConfig = await json(base, '/api/config');
+    assert.deepEqual(baseConfig.body.iceServers, [{ urls: 'stun:stun.l.google.com:19302' }]);
+  });
+
+  await withServer(
+    async (base) => {
+      const config = await json(base, '/api/config');
+      assert.equal(config.body.iceServers.length, 2);
+      assert.deepEqual(config.body.iceServers[1].urls, ['turn:turn.example.com:3478']);
+      assert.equal(config.body.iceServers[1].username, 'user');
+    },
+    {
+      TURN_URL: 'turn:turn.example.com:3478',
+      TURN_USERNAME: 'user',
+      TURN_CREDENTIAL: 'secret',
+    },
+  );
+});
+
+test('configFromEnv splits multiple TURN URLs', () => {
+  const config = configFromEnv({ TURN_URL: 'turn:a:3478, turn:b:3478', TURN_USERNAME: 'u' });
+  assert.deepEqual(config.iceServers[1].urls, ['turn:a:3478', 'turn:b:3478']);
+  assert.equal(config.iceServers[1].credential, '');
+});
+
+test('cleanupRooms removes only expired rooms', () => {
+  const rooms = new Map([
+    ['fresh', { lastTouch: 1000 }],
+    ['stale', { lastTouch: 500 }],
+  ]);
+  const removed = cleanupRooms(rooms, 2000, 1200);
+  assert.equal(removed, 1);
+  assert.deepEqual([...rooms.keys()], ['fresh']);
 });

@@ -12,7 +12,10 @@
         <h1>OpenHands Access</h1>
         <p class="tagline">English-first relay: sign/fallback → speech, speech → captions</p>
       </div>
-      <div class="health" id="health">checking…</div>
+      <div class="topbar-actions">
+        <div class="health" id="health">checking…</div>
+        <span class="connection" id="connectionState">new</span>
+      </div>
     </header>
 
     <main>
@@ -21,6 +24,7 @@
         <input id="room" value="demo" maxlength="40" autocomplete="off" />
         <button id="joinDeaf" type="button">Join as Deaf signer</button>
         <button id="joinHearing" type="button">Join as Hearing speaker</button>
+        <button id="copyRoomLink" type="button" class="secondary">Copy room link</button>
       </section>
 
       <section class="stage">

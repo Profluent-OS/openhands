@@ -9,7 +9,19 @@ const state = {
   candidateSince: 0,
   eventSince: 0,
   joined: false,
+  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
 };
+
+async function loadConfig() {
+  try {
+    const config = await api('/api/config');
+    if (Array.isArray(config.iceServers) && config.iceServers.length > 0) {
+      state.iceServers = config.iceServers;
+    }
+  } catch (error) {
+    state.iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  }
+}
 
 async function api(path, options = {}) {
   const init = {
@@ -84,9 +96,7 @@ function startRecognition() {
 }
 
 async function createPeer() {
-  state.pc = new RTCPeerConnection({
-    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-  });
+  state.pc = new RTCPeerConnection({ iceServers: state.iceServers });
 
   state.localStream.getTracks().forEach((track) => {
     state.pc.addTrack(track, state.localStream);
@@ -108,8 +118,12 @@ async function createPeer() {
   };
 
   state.pc.onconnectionstatechange = () => {
-    if (state.pc.connectionState === 'failed') setStatus('Connection failed. Rejoin the room.');
-    if (state.pc.connectionState === 'disconnected') setStatus('Peer disconnected.');
+    const connection = state.pc.connectionState;
+    $('connectionState').textContent = connection;
+    $('connectionState').className = `connection ${connection}`;
+    if (connection === 'failed') setStatus('Connection failed. Rejoin the room.');
+    if (connection === 'disconnected') setStatus('Peer disconnected.');
+    if (connection === 'connected') setStatus('Connected.');
   };
 }
 
@@ -128,6 +142,7 @@ async function join(role) {
   setStatus('Requesting camera…');
 
   try {
+    await loadConfig();
     state.localStream = await navigator.mediaDevices.getUserMedia({
       video: true,
       audio: role === 'hearing',
@@ -250,5 +265,18 @@ $('sendMessage').addEventListener('click', () => sendMessage().catch((e) => setS
 $('messageInput').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') sendMessage().catch((e) => setStatus(e.message));
 });
-$('room').value = localStorage.getItem('openhands-access-room') || 'demo';
+const queryRoom = new URLSearchParams(window.location.search).get('room');
+$('room').value = queryRoom || localStorage.getItem('openhands-access-room') || 'demo';
+
+$('copyRoomLink').addEventListener('click', async () => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('room', $('room').value.trim() || 'demo');
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    setStatus('Room link copied.');
+  } catch (error) {
+    setStatus(`Copy failed: ${error.message}`);
+  }
+});
+
 checkHealth();

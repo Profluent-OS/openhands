@@ -55,6 +55,41 @@ body {
   margin: 4px 0 0;
 }
 
+.topbar-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.connection {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  text-transform: uppercase;
+}
+
+.connection.connected {
+  border-color: rgba(110, 231, 168, 0.5);
+  color: var(--ok);
+}
+
+.connection.failed,
+.connection.disconnected {
+  border-color: rgba(255, 209, 102, 0.5);
+  color: var(--warn);
+}
+
+button.secondary {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+
 .health {
   background: rgba(110, 231, 168, 0.1);
   border: 1px solid rgba(110, 231, 168, 0.4);

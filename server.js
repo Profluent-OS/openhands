@@ -6,6 +6,30 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const MAX_BODY_BYTES = 256 * 1024;
+const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
+
+export function configFromEnv(env = process.env) {
+  const iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  if (env.TURN_URL) {
+    iceServers.push({
+      urls: env.TURN_URL.split(',').map((url) => url.trim()).filter(Boolean),
+      username: env.TURN_USERNAME || '',
+      credential: env.TURN_CREDENTIAL || '',
+    });
+  }
+  return { iceServers };
+}
+
+export function cleanupRooms(rooms, now = Date.now(), ttlMs = ROOM_TTL_MS) {
+  let removed = 0;
+  for (const [id, room] of rooms.entries()) {
+    if (now - room.lastTouch > ttlMs) {
+      rooms.delete(id);
+      removed += 1;
+    }
+  }
+  return removed;
+}
 
 function getRoom(rooms, id) {
   if (!rooms.has(id)) {
@@ -17,9 +41,12 @@ function getRoom(rooms, id) {
       events: [],
       seq: 0,
       createdAt: new Date().toISOString(),
+      lastTouch: Date.now(),
     });
   }
-  return rooms.get(id);
+  const room = rooms.get(id);
+  room.lastTouch = Date.now();
+  return room;
 }
 
 function sendJson(res, status, payload) {
@@ -85,14 +112,20 @@ function matchRoom(pathname) {
   return match ? { id: decodeURIComponent(match[1]), action: match[2] } : null;
 }
 
-export function createServer() {
+export function createServer(env = process.env) {
   const rooms = new Map();
 
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const pathname = url.pathname;
+    cleanupRooms(rooms);
 
     try {
+      if (req.method === 'GET' && pathname === '/api/config') {
+        sendJson(res, 200, configFromEnv(env));
+        return;
+      }
+
       if (req.method === 'GET' && pathname === '/api/health') {
         sendJson(res, 200, { ok: true, rooms: rooms.size, service: 'openhands-access' });
         return;
