@@ -14,9 +14,42 @@ const state = {
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
 };
 
+const ROOM_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const WEAK_ROOM_WORDS = new Set([
+  'demo',
+  'default',
+  'public',
+  'test',
+  'admin',
+  'guest',
+  'room',
+  'openhands',
+  'e2e',
+  'newroom',
+]);
+
+function generateRoomId() {
+  if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+    throw new Error(
+      'This browser cannot generate a secure room code (crypto.getRandomValues unavailable).',
+    );
+  }
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function isValidRoomId(id) {
+  if (typeof id !== 'string') return false;
+  if (!ROOM_ID_RE.test(id)) return false;
+  if (WEAK_ROOM_WORDS.has(id.toLowerCase())) return false;
+  return true;
+}
+
 async function loadConfig() {
   try {
-    const config = await api('/api/config');
+    const config = await api(`/api/config?room=${encodeURIComponent(state.roomId)}`);
     if (Array.isArray(config.iceServers) && config.iceServers.length > 0) {
       state.iceServers = config.iceServers;
     }
@@ -62,6 +95,7 @@ function setJoinEnabled(enabled) {
   $('joinDeaf').disabled = !enabled;
   $('joinHearing').disabled = !enabled;
   $('room').disabled = !enabled;
+  $('newRoom').disabled = !enabled;
   $('copyRoomLinkLobby').disabled = !enabled;
 }
 
@@ -160,8 +194,21 @@ async function createPeer() {
 async function join(role) {
   if (state.joined) return;
   hideError();
+  let requested;
+  try {
+    requested = $('room').value.trim() || generateRoomId();
+  } catch (error) {
+    showError(error.message);
+    setStatus('Join blocked.');
+    return;
+  }
+  if (!isValidRoomId(requested)) {
+    showError('Room code must be 16-64 letters, numbers, - or _, and not a common word.');
+    setStatus('Join blocked.');
+    return;
+  }
   state.role = role;
-  state.roomId = $('room').value.trim() || 'demo';
+  state.roomId = requested;
   $('room').value = state.roomId;
   $('roomLabel').textContent = state.roomId;
   localStorage.setItem('openhands-access-room', state.roomId);
@@ -285,13 +332,27 @@ async function sendMessage() {
 }
 
 async function copyLink() {
-  const url = new URL(window.location.href);
-  url.searchParams.set('room', $('room').value.trim() || 'demo');
   try {
+    const room = $('room').value.trim() || generateRoomId();
+    $('room').value = room;
+    const url = new URL(window.location.href);
+    url.searchParams.set('room', room);
     await navigator.clipboard.writeText(url.toString());
     setStatus('Room link copied.');
   } catch (error) {
     setStatus(`Copy failed: ${error.message}`);
+  }
+}
+
+function newRoomCode() {
+  try {
+    const room = generateRoomId();
+    $('room').value = room;
+    localStorage.setItem('openhands-access-room', room);
+    hideError();
+    setStatus('New room code generated.');
+  } catch (error) {
+    showError(error.message);
   }
 }
 
@@ -335,7 +396,15 @@ async function checkHealth() {
   }
 }
 
-window.OpenHandsAccess = { postEvent, appendMessage, setStatus, state };
+window.OpenHandsAccess = {
+  postEvent,
+  appendMessage,
+  setStatus,
+  state,
+  generateRoomId,
+  isValidRoomId,
+  ROOM_ID_RE,
+};
 
 $('joinDeaf').addEventListener('click', () => join('deaf'));
 $('joinHearing').addEventListener('click', () => join('hearing'));
@@ -346,12 +415,30 @@ $('retryJoin').addEventListener('click', () => {
 });
 $('copyRoomLink').addEventListener('click', copyLink);
 $('copyRoomLinkLobby').addEventListener('click', copyLink);
+$('newRoom').addEventListener('click', newRoomCode);
 $('sendMessage').addEventListener('click', () => sendMessage().catch((e) => setStatus(e.message)));
 $('messageInput').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') sendMessage().catch((e) => setStatus(e.message));
 });
 
-const queryRoom = new URLSearchParams(window.location.search).get('room');
-$('room').value = queryRoom || localStorage.getItem('openhands-access-room') || 'demo';
+const queryRoom = (new URLSearchParams(window.location.search).get('room') || '').trim();
+const storedRoom = localStorage.getItem('openhands-access-room');
+
+function initialRoomId() {
+  if (queryRoom) {
+    if (isValidRoomId(queryRoom)) return queryRoom;
+    showError('That room link is not valid. Generate a new room code.');
+    return generateRoomId();
+  }
+  if (isValidRoomId(storedRoom)) return storedRoom;
+  return generateRoomId();
+}
+
+try {
+  $('room').value = initialRoomId();
+  localStorage.setItem('openhands-access-room', $('room').value);
+} catch (error) {
+  showError(error.message);
+}
 
 checkHealth();

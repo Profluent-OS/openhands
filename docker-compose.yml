@@ -5,7 +5,12 @@ services:
       - "${PORT:-3000}:3000"
     environment:
       PORT: "3000"
+      HOST: "0.0.0.0"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      TLS_CERT: "${TLS_CERT:-}"
+      TLS_KEY: "${TLS_KEY:-}"
       TURN_URL: "${TURN_URL:-}"
       TURN_USERNAME: "${TURN_USERNAME:-}"
       TURN_CREDENTIAL: "${TURN_CREDENTIAL:-}"
+      TURN_SECRET: "${TURN_SECRET:-}"
     restart: unless-stopped

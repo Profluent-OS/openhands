@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanupRooms, configFromEnv, createServer } from '../server.js';
 
+const ROOM_OFFER = 'roundtripRoom0001';
+const ROOM_ICE = 'iceRoomTest000001';
+const ROOM_EVENTS = 'eventsRoomTest001';
+const ROOM_INVALID = 'badEventsRoomTest';
+
 async function withServer(run, env) {
   const server = createServer(env);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -38,16 +43,16 @@ test('health endpoint reports service', async () => {
 
 test('offer and answer round-trip through signaling', async () => {
   await withServer(async (base) => {
-    const room = 'roundtrip';
-
-    const empty = await json(base, `/api/rooms/${room}/offer`);
-    assert.deepEqual(empty.body, { sdp: null });
+    const room = ROOM_OFFER;
 
     const offer = await json(base, `/api/rooms/${room}/offer`, post({ sdp: 'v=0 offer' }));
     assert.equal(offer.status, 201);
 
     const storedOffer = await json(base, `/api/rooms/${room}/offer`);
     assert.equal(storedOffer.body.sdp, 'v=0 offer');
+
+    const emptyAnswer = await json(base, `/api/rooms/${room}/answer`);
+    assert.deepEqual(emptyAnswer.body, { sdp: null });
 
     const answer = await json(base, `/api/rooms/${room}/answer`, post({ sdp: 'v=0 answer' }));
     assert.equal(answer.status, 201);
@@ -59,7 +64,8 @@ test('offer and answer round-trip through signaling', async () => {
 
 test('ICE candidates are stored and filtered by cursor', async () => {
   await withServer(async (base) => {
-    const room = 'ice';
+    const room = ROOM_ICE;
+    await json(base, `/api/rooms/${room}/offer`, post({ sdp: 'v=0 offer' }));
     await json(
       base,
       `/api/rooms/${room}/candidates`,
@@ -82,7 +88,8 @@ test('ICE candidates are stored and filtered by cursor', async () => {
 
 test('events are sequenced and filtered by cursor', async () => {
   await withServer(async (base) => {
-    const room = 'events';
+    const room = ROOM_EVENTS;
+    await json(base, `/api/rooms/${room}/offer`, post({ sdp: 'v=0 offer' }));
     const first = await json(
       base,
       `/api/rooms/${room}/events`,
@@ -104,9 +111,10 @@ test('events are sequenced and filtered by cursor', async () => {
 
 test('invalid events are rejected', async () => {
   await withServer(async (base) => {
+    await json(base, `/api/rooms/${ROOM_INVALID}/offer`, post({ sdp: 'v=0 offer' }));
     const result = await json(
       base,
-      '/api/rooms/bad/events',
+      `/api/rooms/${ROOM_INVALID}/events`,
       post({ type: 'unknown', text: 'x', from: 'deaf' }),
     );
     assert.equal(result.status, 400);

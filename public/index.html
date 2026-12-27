@@ -52,10 +52,21 @@
 
           <label for="room">Room code</label>
           <div class="room-row">
-            <input id="room" value="demo" maxlength="40" autocomplete="off" spellcheck="false" />
+            <input
+              id="room"
+              value=""
+              maxlength="64"
+              placeholder="Auto-generated secure code"
+              autocomplete="off"
+              spellcheck="false"
+            />
             <button id="copyRoomLinkLobby" type="button" class="ghost">Copy link</button>
+            <button id="newRoom" type="button" class="ghost">New code</button>
           </div>
-          <p class="field-help">Use any code. The person you invite joins with the same code.</p>
+          <p class="field-help">
+            A secure room code is generated for you. Share the code or link with the other person —
+            anyone with it can join this room.
+          </p>
 
           <div class="role-options">
             <button id="joinDeaf" type="button" class="role-button">
@@ -74,7 +85,10 @@
             </button>
           </div>
 
-          <p class="privacy-note">Camera stays on your device. Room state is temporary and in memory.</p>
+          <p class="privacy-note">
+            Camera stays on your device. Room state is temporary and in memory; the room code is the
+            only key.
+          </p>
         </div>
       </section>
 
@@ -88,7 +102,7 @@
         <div class="call-bar">
           <div class="room-chip">
             <span class="eyebrow">Room</span>
-            <strong id="roomLabel">demo</strong>
+            <strong id="roomLabel"></strong>
             <span id="callStatus">Waiting for peer…</span>
           </div>
           <div class="call-actions">

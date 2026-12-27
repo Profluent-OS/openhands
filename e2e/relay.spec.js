@@ -5,6 +5,7 @@ test('two peers complete a relay session', async ({ browser }) => {
     permissions: ['camera', 'microphone', 'clipboard-read', 'clipboard-write'],
   });
   const room = `e2e-${Date.now()}`;
+  expect(room).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
   const deaf = await context.newPage();
   const hearing = await context.newPage();
 
@@ -61,6 +62,16 @@ test('lobby and call fit a mobile viewport', async ({ browser }, testInfo) => {
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Two people/ })).toBeVisible();
+
+  const generatedRoom = await page.locator('#room').inputValue();
+  expect(generatedRoom).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
+  expect(generatedRoom).not.toBe('demo');
+
+  await page.locator('#newRoom').click();
+  const regeneratedRoom = await page.locator('#room').inputValue();
+  expect(regeneratedRoom).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
+  expect(regeneratedRoom).not.toBe(generatedRoom);
+  await expect(page.locator('#remoteHint')).toHaveText('New room code generated.');
 
   const lobbyFits = await page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth + 1,
