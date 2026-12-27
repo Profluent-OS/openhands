@@ -9,6 +9,8 @@ const state = {
   candidateSince: 0,
   eventSince: 0,
   joined: false,
+  signalingTimer: null,
+  eventsTimer: null,
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
 };
 
@@ -37,6 +39,30 @@ async function api(path, options = {}) {
 
 function setStatus(text) {
   $('remoteHint').textContent = text;
+  $('callStatus').textContent = text;
+}
+
+function showError(text) {
+  $('errorText').textContent = text;
+  $('errorBanner').hidden = false;
+}
+
+function hideError() {
+  $('errorBanner').hidden = true;
+  $('errorText').textContent = '';
+}
+
+function setScreen(name) {
+  $('lobby').hidden = name !== 'lobby';
+  $('call').hidden = name !== 'call';
+  document.body.dataset.screen = name;
+}
+
+function setJoinEnabled(enabled) {
+  $('joinDeaf').disabled = !enabled;
+  $('joinHearing').disabled = !enabled;
+  $('room').disabled = !enabled;
+  $('copyRoomLinkLobby').disabled = !enabled;
 }
 
 function appendMessage(text, from, type) {
@@ -77,6 +103,7 @@ function startRecognition() {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) {
     $('captions').innerHTML = '<p class="empty">Speech recognition unavailable in this browser. Use Chrome or Edge.</p>';
+    setStatus('Speech recognition unavailable. Text relay still works.');
     return;
   }
   state.recognition = new Recognition();
@@ -121,33 +148,41 @@ async function createPeer() {
     const connection = state.pc.connectionState;
     $('connectionState').textContent = connection;
     $('connectionState').className = `connection ${connection}`;
-    if (connection === 'failed') setStatus('Connection failed. Rejoin the room.');
-    if (connection === 'disconnected') setStatus('Peer disconnected.');
+    if (connection === 'failed') {
+      leaveCall();
+      showError('The peer connection failed. Try a new room code or check your network.');
+    }
+    if (connection === 'disconnected') setStatus('Peer disconnected. Trying to recover…');
     if (connection === 'connected') setStatus('Connected.');
   };
 }
 
 async function join(role) {
   if (state.joined) return;
+  hideError();
   state.role = role;
   state.roomId = $('room').value.trim() || 'demo';
   $('room').value = state.roomId;
+  $('roomLabel').textContent = state.roomId;
   localStorage.setItem('openhands-access-room', state.roomId);
   localStorage.setItem('openhands-access-role', role);
-  $('joinDeaf').disabled = true;
-  $('joinHearing').disabled = true;
-  $('room').disabled = true;
+  setJoinEnabled(false);
   $('localRole').textContent = role === 'deaf' ? 'deaf signer' : 'hearing speaker';
-  $('localHint').textContent = 'Local camera/mic active.';
+  $('localHint').textContent = 'camera live';
   setStatus('Requesting camera…');
 
   try {
+    if (!navigator.mediaDevices) {
+      throw new Error('Camera access requires HTTPS or localhost.');
+    }
     await loadConfig();
     state.localStream = await navigator.mediaDevices.getUserMedia({
       video: true,
       audio: role === 'hearing',
     });
     $('localVideo').srcObject = state.localStream;
+    document.body.dataset.role = role;
+    setScreen('call');
     await createPeer();
 
     if (role === 'deaf') {
@@ -157,9 +192,9 @@ async function join(role) {
         method: 'POST',
         body: { sdp: state.pc.localDescription.sdp },
       });
-      setStatus('Offer sent. Waiting for hearing speaker…');
+      setStatus('Invite sent. Waiting for the hearing speaker…');
     } else {
-      setStatus('Waiting for deaf signer…');
+      setStatus('Waiting for the deaf signer…');
       startRecognition();
     }
 
@@ -167,10 +202,11 @@ async function join(role) {
     pollSignaling();
     pollEvents();
   } catch (error) {
-    setStatus(error.message);
-    $('joinDeaf').disabled = false;
-    $('joinHearing').disabled = false;
-    $('room').disabled = false;
+    document.body.dataset.role = 'none';
+    setScreen('lobby');
+    setJoinEnabled(true);
+    showError(error.message);
+    setStatus('Join failed.');
   }
 }
 
@@ -210,7 +246,7 @@ async function pollSignaling() {
   } catch (error) {
     setStatus(error.message);
   }
-  setTimeout(pollSignaling, 600);
+  if (state.joined) state.signalingTimer = setTimeout(pollSignaling, 600);
 }
 
 async function pollEvents() {
@@ -236,7 +272,7 @@ async function pollEvents() {
   } catch (error) {
     setStatus(error.message);
   }
-  setTimeout(pollEvents, 500);
+  if (state.joined) state.eventsTimer = setTimeout(pollEvents, 500);
 }
 
 async function sendMessage() {
@@ -246,6 +282,48 @@ async function sendMessage() {
   input.value = '';
   appendMessage(text, state.role, 'message');
   await postEvent('message', text);
+}
+
+async function copyLink() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('room', $('room').value.trim() || 'demo');
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    setStatus('Room link copied.');
+  } catch (error) {
+    setStatus(`Copy failed: ${error.message}`);
+  }
+}
+
+function leaveCall() {
+  clearTimeout(state.signalingTimer);
+  clearTimeout(state.eventsTimer);
+  state.signalingTimer = null;
+  state.eventsTimer = null;
+  if (state.recognition) {
+    state.recognition.stop();
+    state.recognition = null;
+  }
+  if (state.localStream) {
+    state.localStream.getTracks().forEach((track) => track.stop());
+    state.localStream = null;
+  }
+  if (state.pc) {
+    state.pc.close();
+    state.pc = null;
+  }
+  state.joined = false;
+  state.role = null;
+  state.candidateSince = 0;
+  state.eventSince = 0;
+  $('localVideo').srcObject = null;
+  $('remoteVideo').srcObject = null;
+  $('connectionState').textContent = 'new';
+  $('connectionState').className = 'connection';
+  document.body.dataset.role = 'none';
+  setScreen('lobby');
+  setJoinEnabled(true);
+  setStatus('Call ended.');
 }
 
 async function checkHealth() {
@@ -261,22 +339,19 @@ window.OpenHandsAccess = { postEvent, appendMessage, setStatus, state };
 
 $('joinDeaf').addEventListener('click', () => join('deaf'));
 $('joinHearing').addEventListener('click', () => join('hearing'));
+$('leaveCall').addEventListener('click', leaveCall);
+$('retryJoin').addEventListener('click', () => {
+  hideError();
+  setScreen('lobby');
+});
+$('copyRoomLink').addEventListener('click', copyLink);
+$('copyRoomLinkLobby').addEventListener('click', copyLink);
 $('sendMessage').addEventListener('click', () => sendMessage().catch((e) => setStatus(e.message)));
 $('messageInput').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') sendMessage().catch((e) => setStatus(e.message));
 });
+
 const queryRoom = new URLSearchParams(window.location.search).get('room');
 $('room').value = queryRoom || localStorage.getItem('openhands-access-room') || 'demo';
-
-$('copyRoomLink').addEventListener('click', async () => {
-  const url = new URL(window.location.href);
-  url.searchParams.set('room', $('room').value.trim() || 'demo');
-  try {
-    await navigator.clipboard.writeText(url.toString());
-    setStatus('Room link copied.');
-  } catch (error) {
-    setStatus(`Copy failed: ${error.message}`);
-  }
-});
 
 checkHealth();

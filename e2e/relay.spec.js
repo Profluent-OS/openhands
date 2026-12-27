@@ -13,10 +13,13 @@ test('two peers complete a relay session', async ({ browser }) => {
 
   await expect(deaf.locator('#room')).toHaveValue(room);
   await expect(hearing.locator('#room')).toHaveValue(room);
+  await expect(deaf.getByRole('heading', { name: /Two people/ })).toBeVisible();
 
-  await deaf.getByRole('button', { name: 'Join as Deaf signer' }).click();
-  await hearing.getByRole('button', { name: 'Join as Hearing speaker' }).click();
+  await deaf.getByRole('button', { name: /Join as Deaf signer/ }).click();
+  await hearing.getByRole('button', { name: /Join as Hearing speaker/ }).click();
 
+  await expect(deaf.locator('#call')).toBeVisible();
+  await expect(hearing.locator('#call')).toBeVisible();
   await expect(deaf.locator('#connectionState')).toHaveText('connected', { timeout: 20_000 });
   await expect(hearing.locator('#connectionState')).toHaveText('connected', { timeout: 20_000 });
 
@@ -24,6 +27,7 @@ test('two peers complete a relay session', async ({ browser }) => {
   await hearing.locator('#sendMessage').click();
   await expect(deaf.locator('#messages')).toContainText('hello from hearing');
 
+  await deaf.locator('#advancedPanel summary').click();
   await deaf.locator('#signText').fill('HI');
   await deaf.locator('#sendSignText').click();
   await expect(hearing.locator('#messages')).toContainText('HI');
@@ -41,6 +45,37 @@ test('two peers complete a relay session', async ({ browser }) => {
 
   await deaf.locator('#copyRoomLink').click();
   await expect(deaf.locator('#remoteHint')).toContainText('Room link copied');
+
+  await deaf.locator('#leaveCall').click();
+  await expect(deaf.locator('#lobby')).toBeVisible();
+
+  await context.close();
+});
+
+test('lobby and call fit a mobile viewport', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    permissions: ['camera', 'microphone'],
+  });
+  const page = await context.newPage();
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Two people/ })).toBeVisible();
+
+  const lobbyFits = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+  );
+  expect(lobbyFits).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('mobile-lobby.png'), fullPage: true });
+
+  await page.getByRole('button', { name: /Join as Deaf signer/ }).click();
+  await expect(page.locator('#call')).toBeVisible();
+
+  const callFits = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+  );
+  expect(callFits).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('mobile-call.png'), fullPage: true });
 
   await context.close();
 });

@@ -30,7 +30,7 @@ function render(classification) {
   $('signGuess').textContent = label;
   $('signConfidence').textContent = `${confidence}%`;
   $('signMeter').style.width = `${confidence}%`;
-  $('signMeter').style.background = confidence >= MIN_CONFIDENCE * 100 ? 'var(--ok)' : 'var(--warn)';
+  $('signMeter').style.background = confidence >= MIN_CONFIDENCE * 100 ? 'var(--ok)' : 'var(--amber)';
 
   if (label === 'OPEN') {
     setSignStatus('Open hand detected — not an ASL letter in this set.');

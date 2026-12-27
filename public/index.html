@@ -3,105 +3,188 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OpenHands Access — English Relay MVP</title>
+    <title>OpenHands Access — Accessibility Relay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body>
+  <body data-screen="lobby" data-role="none">
     <header class="topbar">
-      <div>
-        <h1>OpenHands Access</h1>
-        <p class="tagline">English-first relay: sign/fallback → speech, speech → captions</p>
-      </div>
-      <div class="topbar-actions">
-        <div class="health" id="health">checking…</div>
+      <a class="brand" href="/" aria-label="OpenHands Access home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>OpenHands <strong>Access</strong></span>
+      </a>
+      <div class="topbar-meta">
+        <span class="health" id="health">checking…</span>
         <span class="connection" id="connectionState">new</span>
       </div>
     </header>
 
-    <main>
-      <section class="setup" id="setup">
-        <label for="room">Room code</label>
-        <input id="room" value="demo" maxlength="40" autocomplete="off" />
-        <button id="joinDeaf" type="button">Join as Deaf signer</button>
-        <button id="joinHearing" type="button">Join as Hearing speaker</button>
-        <button id="copyRoomLink" type="button" class="secondary">Copy room link</button>
+    <main class="app-shell">
+      <section class="lobby" id="lobby">
+        <div class="lobby-copy">
+          <p class="eyebrow">Accessibility relay · English first</p>
+          <h1>Two people.<br /><em>One room.</em><br />No barrier.</h1>
+          <p class="lede">
+            A deaf signer and a hearing speaker meet in one live room. Speech becomes captions
+            and fingerspelling. Sign or typed text becomes speech.
+          </p>
+          <div class="lobby-proof" aria-label="How it works">
+            <div><strong>01</strong><span>Share one room code</span></div>
+            <div><strong>02</strong><span>Join as your role</span></div>
+            <div><strong>03</strong><span>Talk naturally</span></div>
+          </div>
+          <p class="scope-note">
+            Scope honest: this is a relay aid. It recognises seven constrained handshapes and
+            renders A–Z fingerspelling, not full ASL grammar.
+          </p>
+        </div>
+
+        <div class="join-card">
+          <div class="join-card-head">
+            <h2>Start a room</h2>
+            <span class="step">01 / 02</span>
+          </div>
+
+          <label for="room">Room code</label>
+          <div class="room-row">
+            <input id="room" value="demo" maxlength="40" autocomplete="off" spellcheck="false" />
+            <button id="copyRoomLinkLobby" type="button" class="ghost">Copy link</button>
+          </div>
+          <p class="field-help">Use any code. The person you invite joins with the same code.</p>
+
+          <div class="role-options">
+            <button id="joinDeaf" type="button" class="role-button">
+              <span class="role-index">A</span>
+              <span>
+                <strong>Join as Deaf signer</strong>
+                <small>Sign or type. See captions and fingerspelling.</small>
+              </span>
+            </button>
+            <button id="joinHearing" type="button" class="role-button">
+              <span class="role-index">B</span>
+              <span>
+                <strong>Join as Hearing speaker</strong>
+                <small>Speak and type. See text relay and replies.</small>
+              </span>
+            </button>
+          </div>
+
+          <p class="privacy-note">Camera stays on your device. Room state is temporary and in memory.</p>
+        </div>
       </section>
 
-      <section class="stage">
-        <article class="tile">
-          <h2>You <span class="role" id="localRole">not joined</span></h2>
-          <video id="localVideo" autoplay muted playsinline></video>
-          <p class="hint" id="localHint">Camera stays local until you join.</p>
-        </article>
-        <article class="tile">
-          <h2>Other person <span class="role" id="remoteRole">waiting</span></h2>
-          <video id="remoteVideo" autoplay playsinline></video>
-          <p class="hint" id="remoteHint">Waiting for peer…</p>
-        </article>
-      </section>
+      <div class="error-banner" id="errorBanner" role="alert" hidden>
+        <strong>Connection problem</strong>
+        <span id="errorText"></span>
+        <button id="retryJoin" type="button" class="ghost">Back to start</button>
+      </div>
 
-      <section class="panels">
-        <article class="panel">
-          <h2>Captions</h2>
-          <div id="captions" class="captions" aria-live="polite">
-            <p class="empty">Live speech captions will appear here.</p>
+      <section class="call" id="call" hidden>
+        <div class="call-bar">
+          <div class="room-chip">
+            <span class="eyebrow">Room</span>
+            <strong id="roomLabel">demo</strong>
+            <span id="callStatus">Waiting for peer…</span>
           </div>
-          <p class="note">Speech recognition uses the browser Web Speech API. Chrome/Edge recommended.</p>
-        </article>
+          <div class="call-actions">
+            <button id="copyRoomLink" type="button" class="ghost">Copy room link</button>
+            <button id="leaveCall" type="button" class="ghost danger">Leave</button>
+          </div>
+        </div>
 
-        <article class="panel">
-          <h2>Speech → fingerspelling</h2>
-          <div id="signAvatar" class="sign-avatar" aria-live="polite">
-            <div class="sign-space">—</div>
-          </div>
-          <p id="signOutputText" class="output-text">Waiting for speech from the hearing speaker…</p>
-          <div class="sign-output-controls">
-            <button id="playSignOutput" type="button" disabled>Replay</button>
-            <label for="signSpeed">Speed <span id="signSpeedValue">600 ms</span></label>
-            <input id="signSpeed" type="range" min="250" max="1200" step="50" value="600" />
-          </div>
-          <p class="note" id="signOutputStatus">No caption received yet.</p>
-          <p class="note">Fingerspelling-style visual output with text. This is not full ASL grammar.</p>
-        </article>
-
-        <article class="panel">
-          <h2>Text relay</h2>
-          <div id="messages" class="messages" aria-live="polite"></div>
-          <div class="composer">
-            <input id="messageInput" maxlength="500" placeholder="Type a message…" />
-            <button id="sendMessage" type="button">Send</button>
-          </div>
-          <p class="note" id="ttsNote">On the hearing side, received typed messages are spoken aloud.</p>
-        </article>
-
-        <article class="panel">
-          <h2>Constrained ASL input</h2>
-          <div class="status-box">
-            <strong>Not full ASL.</strong>
-            <p>Recognises only A, B, D, I, L, U and W with a confidence score. Keep your hand steady and visible.</p>
-            <p>Text relay remains the safe fallback.</p>
-          </div>
-          <button id="startSign" type="button" class="wide-button">Start ASL detection</button>
-          <div class="sign-readout">
-            <div>
-              <span class="label">Current</span>
-              <strong id="signGuess">—</strong>
+        <div class="call-grid">
+          <div class="call-main">
+            <div class="video-stage">
+              <video id="remoteVideo" autoplay playsinline></video>
+              <div class="video-label">
+                <span id="remoteRole">waiting</span>
+                <span class="live-dot">live</span>
+              </div>
+              <div class="local-pip">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <span id="localRole">not joined</span>
+                <span id="localHint" class="pip-hint">camera local</span>
+              </div>
             </div>
-            <div>
-              <span class="label">Confidence</span>
-              <strong id="signConfidence">0%</strong>
+
+            <p id="remoteHint" class="status-text" aria-live="polite">Waiting for peer…</p>
+
+            <div class="primary-panels">
+              <article class="feature-panel">
+                <div class="panel-head">
+                  <h2>Live captions</h2>
+                  <span>from hearing speech</span>
+                </div>
+                <div id="captions" class="captions" aria-live="polite">
+                  <p class="empty">Captions appear here as the hearing speaker talks.</p>
+                </div>
+                <p class="note">Chrome or Edge recommended for speech recognition.</p>
+              </article>
+
+              <article class="feature-panel deaf-only">
+                <div class="panel-head">
+                  <h2>Speech → fingerspelling</h2>
+                  <span>A–Z visual</span>
+                </div>
+                <div id="signAvatar" class="sign-avatar" aria-live="polite">
+                  <div class="sign-space">—</div>
+                </div>
+                <p id="signOutputText" class="output-text">Waiting for speech from the hearing speaker…</p>
+                <div class="sign-output-controls">
+                  <button id="playSignOutput" type="button" disabled>Replay</button>
+                  <label for="signSpeed">Speed <span id="signSpeedValue">600 ms</span></label>
+                  <input id="signSpeed" type="range" min="250" max="1200" step="50" value="600" />
+                </div>
+                <p class="note" id="signOutputStatus">No caption received yet.</p>
+                <p class="note">Fingerspelling-style output. This is not full ASL grammar.</p>
+              </article>
             </div>
           </div>
-          <div class="meter" aria-hidden="true"><span id="signMeter"></span></div>
-          <p class="note" id="signStatus">MediaPipe model not loaded.</p>
-          <label class="field-label" for="signText">Detected text</label>
-          <input id="signText" maxlength="500" placeholder="Letters appear here…" />
-          <div class="sign-actions">
-            <button id="sendSignText" type="button">Send</button>
-            <button id="backspaceSignText" type="button">Backspace</button>
-            <button id="clearSignText" type="button">Clear</button>
-          </div>
-        </article>
+
+          <aside class="call-rail">
+            <article class="rail-panel">
+              <div class="panel-head">
+                <h2>Text relay</h2>
+                <span>fallback channel</span>
+              </div>
+              <div id="messages" class="messages" aria-live="polite"></div>
+              <div class="composer">
+                <input id="messageInput" maxlength="500" placeholder="Type a message…" />
+                <button id="sendMessage" type="button">Send</button>
+              </div>
+              <p class="note" id="ttsNote">Typed messages from the deaf signer are spoken on the hearing side.</p>
+            </article>
+
+            <details class="rail-panel advanced deaf-only" id="advancedPanel">
+              <summary>Advanced ASL input</summary>
+              <div class="advanced-body">
+                <div class="status-box">
+                  <strong>Constrained, not full ASL</strong>
+                  <p>Recognises A, B, D, I, L, U and W with a confidence score.</p>
+                </div>
+                <button id="startSign" type="button" class="wide-button">Start ASL detection</button>
+                <div class="sign-readout">
+                  <div><span class="label">Current</span><strong id="signGuess">—</strong></div>
+                  <div><span class="label">Confidence</span><strong id="signConfidence">0%</strong></div>
+                </div>
+                <div class="meter" aria-hidden="true"><span id="signMeter"></span></div>
+                <p class="note" id="signStatus">MediaPipe model not loaded.</p>
+                <label class="field-label" for="signText">Detected text</label>
+                <input id="signText" maxlength="500" placeholder="Letters appear here…" />
+                <div class="sign-actions">
+                  <button id="sendSignText" type="button">Send</button>
+                  <button id="backspaceSignText" type="button" class="ghost">Backspace</button>
+                  <button id="clearSignText" type="button" class="ghost">Clear</button>
+                </div>
+              </div>
+            </details>
+          </aside>
+        </div>
       </section>
     </main>
 
