@@ -51,6 +51,23 @@ docker compose up --build
 
 Or copy `.env.example` to `.env`, set your TURN values, then run `docker compose up --build`. The app listens on `${PORT:-3000}` and exposes a Docker health check on `/api/health`.
 
+## Mobile app (Android)
+
+A Flutter client lives in [`mobile/`](mobile/README.md). It talks to the same HTTP signaling endpoints and WebRTC relay — no server changes. Run `npm start` first, then:
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+The lobby defaults to `http://10.0.2.2:3000` (Android emulator → host loopback) and lets you set another relay URL. It supports role selection, random room codes, WebRTC video/audio, bidirectional text relay, captions/events, and A–Z fingerspelling output. On-device ASL handshape recognition remains in the web app (`public/sign-classifier.js`).
+
+```bash
+cd mobile
+flutter analyze && flutter test && flutter build apk --debug
+```
+
 ## Test
 
 ```bash
